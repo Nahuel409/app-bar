@@ -109,45 +109,45 @@ const CARTA = [
   { id: 'pizzas', nombre: 'Pizzas', icono: ICONOS.pizza, platos: [
     { nombre: 'Muzza', desc: 'Salsa, muzza, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['morrón', 'aceitunas', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 16000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 16500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/muzzaMM.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 16000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/muzzaMM.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 16500, video: 'assets/videos/pizzas/muzzaMM.mp4', img: 'assets/img/muzzaMM.jpg' }
       ] },
     { nombre: 'Especial', desc: 'Salsa, muzza, paleta, huevo, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['paleta', 'huevo', 'morrón', 'aceitunas', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] },
     { nombre: 'Fugazza', desc: 'Salsa, muzza, cebolla salteada, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['cebolla', 'morrón', 'aceitunas', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] },
     { nombre: 'Rúcula', desc: 'Salsa, muzza, rúcula, queso parmesano, aceitunas negras, aceite de oliva, orégano', varTitulo: 'Tamaño', quitar: ['queso parmesano', 'aceitunas negras', 'aceite de oliva', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] },
     { nombre: 'Roquefort', desc: 'Salsa, muzza, queso azul, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['morrón', 'aceitunas', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] },
     { nombre: 'Beto’s', desc: 'Salsa, muzza, panceta, huevo, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['panceta', 'huevo', 'morrón', 'aceitunas', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] },
     { nombre: 'Pepperoni', desc: 'Salsa, muzza, pepperoni, orégano', varTitulo: 'Tamaño', quitar: ['orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/pepperoniCasera.mp4', img: 'assets/img/pepperoniMM.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/pizzas/pepperoniCasera.mp4', img: 'assets/img/pepperoniMM.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/pizzas/pepperoniMM.mp4', img: 'assets/img/pepperoniMM.jpg' }
       ] }
   ]},
 
