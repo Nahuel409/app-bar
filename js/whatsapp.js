@@ -2,28 +2,25 @@
 // Depende de: NEGOCIO (carta.js), MESA (mesa.js), lineasDetalle() (carrito.js) y precio() (funciones.js).
 // Los ítems tienen la forma de Carrito (o de obtenerSeleccion() + "cantidad").
 // El precio aparece solo en el total.
-// "entrega" (solo si no hay mesa): { tipo: 'retira' | 'delivery', datos: { nombre, apellido, direccion, barrio, ciudad } }
-// Si no hay mesa, el mensaje no dice nada de "Mesa".
 
 const PAGOS = {
   efectivo: 'Efectivo',
-  transferencia: 'Transferencia- SE ESPERA COMPROBANTE'
+  transferencia: 'Transferencia / Mercado Pago (envío el comprobante en este chat)'
 };
 
 function armarMensaje(items, mesa, pago, entrega) {
   const L = [];
   L.push('*Pedido · ' + NEGOCIO.nombre + '*');
-  if (mesa) {
-    L.push('Mesa: ' + mesa);
-  } else if (entrega && entrega.tipo === 'delivery' && entrega.datos) {
-    const d = entrega.datos;
-    L.push('Entrega: *Delivery*');
-    L.push('Cliente: ' + d.nombre + ' ' + d.apellido);
-    L.push('Dirección: ' + d.direccion);
-    L.push('Barrio: ' + d.barrio);
-    L.push('Ciudad: ' + d.ciudad);
-  } else if (entrega && entrega.tipo === 'retira') {
-    L.push('Entrega: *Retira en el local*');
+  // La mesa solo aparece si el cliente entró desde un QR de mesa
+  if (mesa) L.push('Mesa: ' + mesa);
+  else if (entrega && entrega.tipo === 'retiro') L.push('Entrega: Retiro en el local');
+  else if (entrega && entrega.tipo === 'delivery') {
+    L.push('Entrega: Delivery');
+    L.push('   - Nombre: ' + entrega.nombre + ' ' + entrega.apellido);
+    L.push('   - Dirección: ' + entrega.direccion);
+    L.push('   - Ciudad: ' + entrega.ciudad);
+    L.push('   - Barrio: ' + entrega.barrio);
+    L.push('   - Costo de envío: ' + precio(entrega.precioEnvio));
   }
   if (pago && PAGOS[pago]) L.push('Pago: ' + PAGOS[pago]);
   L.push('');
@@ -37,6 +34,8 @@ function armarMensaje(items, mesa, pago, entrega) {
     L.push('');
   });
 
+  // El costo de envío (delivery) se suma al total
+  if (!mesa && entrega && entrega.tipo === 'delivery') total += entrega.precioEnvio;
   L.push('*Total: ' + precio(total) + '*');
   return L.join('\n');
 }

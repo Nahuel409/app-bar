@@ -13,20 +13,21 @@
 <body>
 
 <header class="cabecera">
-  <div class="banda"></div>
-  <div class="cab-in">
+  <div class="cab-card">
     <img class="logo" id="logo" src="assets/img/logo.png" alt="">
-    <div>
+    <div class="cab-info">
       <h1 id="negocio-nombre"></h1>
-      <p class="lema" id="negocio-lema"></p>
-      <ul class="datos">
-        <li id="negocio-dias"></li>
-        <li id="negocio-dir"></li>
-        <li class="mesa" id="negocio-mesa" hidden></li>
-        <li><a id="negocio-wsp" href="#" target="_blank" rel="noopener">WhatsApp</a></li>
-      </ul>
+      <div class="cab-estado">
+        <span class="cab-valoracion" id="negocio-valoracion-caja" hidden><span class="estrellas" aria-hidden="true">★★★★★</span> <strong id="negocio-valoracion"></strong></span>
+        <span class="cab-sep" id="negocio-sep" aria-hidden="true" hidden>•</span>
+        <span class="abierto" id="negocio-abierto" hidden><i class="luz"></i><span id="negocio-abierto-txt"></span></span>
+      </div>
     </div>
+    <a class="cab-wsp" id="negocio-wsp" href="#" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 7.8c-.4 0-.9.5-1 1.2-.2 2.4 3.9 6.4 6.6 6.2.7-.1 1.2-.6 1.2-1l-.1-.5-1.6-.9-.9.8c-1-.4-2-1.4-2.4-2.4l.8-.9-.9-1.6-.5-.2Z" fill="#fff"/></svg>
+    </a>
   </div>
+  <p class="cab-linea"><span id="negocio-dias"></span><span class="cab-sep">•</span><span id="negocio-dir"></span><span class="cab-sep">•</span><span id="negocio-ciudad"></span><span class="mesa-chip" id="negocio-mesa" hidden></span></p>
 </header>
 
 <div class="buscar-caja">
@@ -73,6 +74,12 @@
     <!-- Acá se muestra el video del plato (se arma desde funciones.js) -->
     <div class="media-caja">
       <div id="m-zona"></div>
+      <!-- Navegación entre promos (solo cuando el modal se abre desde la galería de promos) -->
+      <div class="promo-nav" id="promo-nav" hidden>
+        <button type="button" class="pn pn-prev" id="pn-prev" aria-label="Promoción anterior"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+        <button type="button" class="pn pn-next" id="pn-next" aria-label="Promoción siguiente"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+        <span class="pn-cuenta" id="pn-cuenta"></span>
+      </div>
     </div>
 
     <div class="m-info">
@@ -115,18 +122,19 @@
     </div>
     <p class="c-vacio" id="c-vacio">Todavía no agregaste nada. Elegí un plato de la carta y tocá “Agregar al pedido”.</p>
     <ul class="c-lista" id="c-lista"></ul>
-    <!-- Retira / delivery (solo si no hay mesa, o sea si el cliente no entró desde un QR) -->
+    <!-- Retiro o delivery (se oculta si el cliente viene de un QR de mesa) -->
     <div class="c-pago" id="c-entrega" hidden>
-      <div class="opc-titulo">¿Retirás en el local o es delivery? <em>Obligatorio</em></div>
+      <div class="opc-titulo">¿Retirás o pedís delivery? <em>Obligatorio</em></div>
       <div class="chips">
-        <label class="chip"><input type="radio" name="o-entrega" value="retira"><span>Retiro en el local</span></label>
+        <label class="chip"><input type="radio" name="o-entrega" value="retiro"><span>Retiro en el local</span></label>
         <label class="chip"><input type="radio" name="o-entrega" value="delivery"><span>Delivery</span></label>
       </div>
-      <div class="c-entrega-res" id="c-entrega-res" hidden>
-        <span id="c-entrega-txt"></span>
-        <button type="button" class="c-editar" id="c-entrega-editar">Editar datos</button>
+      <div class="c-envio" id="c-datos-envio" hidden>
+        <p id="c-envio-resumen"></p>
+        <button type="button" id="c-envio-editar">Cambiar datos</button>
       </div>
     </div>
+
     <!-- Forma de pago (solo en el carrito) -->
     <div class="c-pago" id="c-pago" hidden>
       <div class="opc-titulo">¿Cómo vas a pagar? <em>Obligatorio</em></div>
@@ -143,32 +151,11 @@
     </div>
     <div class="m-acciones" id="c-pie" hidden>
       <p class="m-error" id="c-error-pago" role="alert" hidden></p>
+      <div class="c-envio-linea" id="c-envio-linea" hidden><span>Envío</span><span id="c-envio-precio"></span></div>
       <div class="c-total"><span>Total</span><strong id="c-total"></strong></div>
       <button type="button" class="btn-pedir" id="c-enviar">Enviar pedido por WhatsApp</button>
       <button type="button" class="c-vaciar" id="c-vaciar">Vaciar pedido</button>
     </div>
-  </div>
-</div>
-
-<!-- Datos del delivery (se abre al elegir "Delivery" en el carrito) -->
-<div class="modal" id="delivery-modal" aria-hidden="true">
-  <div class="hoja delivery-hoja" role="dialog" aria-modal="true" aria-labelledby="d-titulo">
-    <h3 id="d-titulo">Datos para el delivery</h3>
-    <form id="d-form" novalidate>
-      <div class="campo"><label for="d-nombre">Nombre</label><input id="d-nombre" type="text" maxlength="40" autocomplete="given-name"></div>
-      <div class="campo"><label for="d-apellido">Apellido</label><input id="d-apellido" type="text" maxlength="40" autocomplete="family-name"></div>
-      <div class="campo"><label for="d-direccion">Dirección</label><input id="d-direccion" type="text" maxlength="80" autocomplete="street-address" placeholder="Calle y número"></div>
-      <div class="campo"><label for="d-barrio">Barrio</label><input id="d-barrio" type="text" maxlength="40"></div>
-      <div class="opc-grupo" id="d-ciudad-grupo">
-        <div class="opc-titulo">Ciudad</div>
-        <div class="chips" id="d-ciudades"></div>
-      </div>
-      <p class="m-error" id="d-error" role="alert" hidden></p>
-      <div class="m-botones d-botones">
-        <button type="button" class="btn-agregar" id="d-cancelar">Cancelar</button>
-        <button type="submit" class="btn-pedir" id="d-aceptar">Aceptar</button>
-      </div>
-    </form>
   </div>
 </div>
 
@@ -178,6 +165,34 @@
     <h3 id="pa-titulo">Un último paso</h3>
     <p>Se abrió WhatsApp con tu pedido. <strong>Enviá el mensaje y adjuntá la captura del comprobante de pago</strong> en el mismo chat, así el local confirma tu pedido.</p>
     <button type="button" class="btn-pedir" id="pago-aviso-ok">Entendido</button>
+  </div>
+</div>
+
+<!-- Formulario de datos para el delivery -->
+<div class="modal" id="delivery" aria-hidden="true">
+  <div class="hoja d-hoja" role="dialog" aria-modal="true" aria-labelledby="d-titulo">
+    <form id="d-form" novalidate>
+      <h3 id="d-titulo">Datos para el delivery</h3>
+      <p class="d-ayuda">Completá todos los datos para que podamos llevarte el pedido.</p>
+      <div class="d-campo"><label for="d-nombre">Nombre</label><input id="d-nombre" type="text" maxlength="40" autocomplete="given-name"><span class="d-err">Completá este dato</span></div>
+      <div class="d-campo"><label for="d-apellido">Apellido</label><input id="d-apellido" type="text" maxlength="40" autocomplete="family-name"><span class="d-err">Completá este dato</span></div>
+      <div class="d-campo"><label for="d-direccion">Dirección (calle y número)</label><input id="d-direccion" type="text" maxlength="80" autocomplete="street-address"><span class="d-err">Completá este dato</span></div>
+      <div class="d-campo" id="d-campo-ciudad">
+        <div class="opc-titulo">Ciudad</div>
+        <div class="chips" id="d-ciudades"></div><!-- se arma desde ENVIO (carta.js) -->
+        <span class="d-err">Elegí la ciudad</span>
+      </div>
+      <div class="d-campo">
+        <label for="d-barrio">Barrio</label>
+        <select id="d-barrio" disabled></select>
+        <span class="d-costo" id="d-costo" hidden></span>
+        <span class="d-err">Elegí el barrio</span>
+      </div>
+      <div class="d-botones">
+        <button type="button" class="btn-agregar" id="d-cancelar">Cancelar</button>
+        <button type="submit" class="btn-pedir" id="d-aceptar">Aceptar</button>
+      </div>
+    </form>
   </div>
 </div>
 

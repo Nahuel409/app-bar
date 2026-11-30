@@ -7,13 +7,19 @@
 // ---------- 1. DATOS DEL LOCAL ----------
 const NEGOCIO = {
   nombre: 'Betos Reconquista',        // PENDIENTE: confirmar nombre definitivo (¿"Beto’s Bar"?)
-  lema: 'Tu lugar para comer rico y pasarla bien',
-  dias: 'Martes a domingos',
+  lema: 'Tu lugar para comer rico y pasarla bien', // (la cabecera nueva no lo muestra)
+  dias: 'Mar a Dom',                  // texto corto que se ve bajo la tarjeta de la cabecera
   direccion: 'Roca 1323',
+  ciudad: 'Reconquista',
+  // Valoración con estrellas (ej: la de Google). PENDIENTE: poner la REAL, o null para ocultar las estrellas.
+  valoracion: 5.0,
+  // Para el cartel "Abierto ahora" / "Cerrado". EJEMPLO: cambiar por el horario REAL, o null para ocultarlo.
+  // dias: 0 = domingo, 1 = lunes ... 6 = sábado. Si "hasta" es menor o igual que "desde", cierra pasada la medianoche.
+  horarios: { dias: [ 2, 3, 4, 5, 6, 0], desde: '19:00', hasta: '00:00' },
   whatsapp: '5493482270495',          // sin + ni espacios
   logo: 'assets/img/logo.png',
   // PENDIENTE: datos reales de la cuenta para transferencias / Mercado Pago
-  pago: { alias: 'ALIAS.A.CONFIRMAR', titular: 'Titular a confirmar' }
+  pago: { alias: 'betos.reconquista', titular: 'Juliano Andres Toledo' }
 };
 
 // ---------- VIDEOS E IMÁGENES ----------
@@ -21,7 +27,43 @@ const NEGOCIO = {
 // (hamburguesa-prueba). Para poner el real, reemplazar la ruta del plato por la del archivo, por ejemplo:
 //   video: 'assets/videos/comun.mp4', img: 'assets/img/comun.jpg'
 // Las pizzas tienen un video e img POR VARIANTE: casera (4 y 8 porciones) y masa madre.
-// Las promos tienen  video  e  img  (la foto es la de la galería de promos, ej: 'assets/promos/caja-xl.jpg').
+// Las promos NO llevan video: solo  img  (galería de imágenes), ej: img: 'assets/promos/caja-xl.jpg'.
+
+// ---------- 1b. DELIVERY: CIUDADES, BARRIOS Y COSTO DE ENVÍO ----------
+// >>> ACÁ SE CAMBIAN LOS BARRIOS Y LOS PRECIOS DEL ENVÍO <<<
+// Los barrios y precios de abajo son de EJEMPLO (inventados). Reemplazarlos por los reales.
+// - Para agregar un barrio: copiar una línea  { barrio: '...', precio: 0 }  dentro de su ciudad y cambiar nombre y precio.
+// - Para sacar un barrio: borrar su línea.
+// - Para agregar una ciudad: copiar un bloque completo  'Ciudad': [ ... ],  y cambiar el nombre y los barrios.
+// En el formulario el cliente elige primero la ciudad y después aparecen solo los barrios de esa ciudad.
+// El precio del barrio se suma al total del pedido y se avisa en el mensaje de WhatsApp.
+const ENVIO = {
+  'Avellaneda': [
+    { barrio: 'Belgrano', precio: 4000 },
+    { barrio: 'Barrio Norte', precio: 3000 },
+    { barrio: 'Cooperacion', precio: 3500 },
+    { barrio: 'Constitucion', precio: 3200 },
+    { barrio: 'Centro', precio: 2000 },
+    { barrio: 'Don Pedro', precio: 3800 },
+    { barrio: 'Itati', precio: 3000 },
+    { barrio: 'Lourdes', precio: 4200 },
+    { barrio: 'Libertad', precio: 4500 },
+    { barrio: 'Padre Celso', precio: 4800 },
+    { barrio: 'Sartor', precio: 5000 }
+  ],
+  'Reconquista': [
+    { barrio: 'Asuncion', precio: 2500 },
+    { barrio: 'Chapero', precio: 3000 },
+    { barrio: 'Carmen Luisa', precio: 3200 },
+    { barrio: 'Barrio Nuevo', precio: 3500 },
+    { barrio: 'San Martin', precio: 3800 },
+    { barrio: 'Lanceros', precio: 4000 },
+    { barrio: 'Obligado', precio: 4200 },
+    { barrio: 'Centro', precio: 4500 },
+    { barrio: '314', precio: 4800 },
+    { barrio: 'Guadalupe', precio: 5000 }
+  ]
+};
 
 // ---------- 2. ÍCONOS DE CATEGORÍA (estilo emoji, a pedido del cliente) ----------
 const ICONOS = {
@@ -67,15 +109,15 @@ const CARTA = [
   { id: 'pizzas', nombre: 'Pizzas', icono: ICONOS.pizza, platos: [
     { nombre: 'Muzza', desc: 'Salsa, muzza, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['morrón', 'aceitunas', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/muzzaMM.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 16000, video: 'assets/videos/pizzas/muzzaCasera.mp4', img: 'assets/img/muzzaMM.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 16500, video: 'assets/videos/pizzas/muzzaMM.mp4', img: 'assets/img/muzzaMM.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 16000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 16500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] },
     { nombre: 'Especial', desc: 'Salsa, muzza, paleta, huevo, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['paleta', 'huevo', 'morrón', 'aceitunas', 'orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/especialCasera.mp4', img: 'assets/img/especialCasera.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/pizzas/especialCasera.mp4', img: 'assets/img/especialCasera.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/pizzas/especialMM.mp4', img: 'assets/img/especialMM.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 17000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 17500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] },
     { nombre: 'Fugazza', desc: 'Salsa, muzza, cebolla salteada, morrón, aceitunas, orégano', varTitulo: 'Tamaño', quitar: ['cebolla', 'morrón', 'aceitunas', 'orégano'],
       variantes: [
@@ -103,9 +145,9 @@ const CARTA = [
       ] },
     { nombre: 'Pepperoni', desc: 'Salsa, muzza, pepperoni, orégano', varTitulo: 'Tamaño', quitar: ['orégano'],
       variantes: [
-        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/pizzas/pepperoniCasera.mp4', img: 'assets/img/pepperoniMM.jpg' },
-        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/pizzas/pepperoniCasera.mp4', img: 'assets/img/pepperoniMM.jpg' },
-        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/pizzas/pepperoniMM.mp4', img: 'assets/img/pepperoniMM.jpg' }
+        { nombre: 'Casera · 4 porciones', precio: 10000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Casera · 8 porciones', precio: 18000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
+        { nombre: 'Masa madre · 8 porciones', precio: 18500, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
       ] }
   ]},
 
@@ -221,13 +263,13 @@ const CARTA = [
 //   img -> imagen de la promo, ej: 'assets/promos/caja-xl.jpg'. Si no existe, se muestra un fondo de color con ícono.
 // El orden de esta lista es el orden en la galería. Para sacar una promo, borrar su línea.
 const PROMOS = [
-  { nombre: 'Caja XL Beto’s', desc: 'Dos sándwiches de milanesa de carne, papas fritas y pote de mayonesa casera', precio: 28000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-  { nombre: 'Dos Burguer con papas fritas', desc: 'Dos hamburguesas con papas fritas', precio: 13000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-  { nombre: '1/2 Muzza + 1/2 docena de empanadas', desc: 'Media pizza muzza y media docena de empanadas', precio: 15000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg', elegir: [{ titulo: 'Empanadas', opciones: ['Carne', 'Jamón y queso'] }] },
-  { nombre: 'Sándwich de milanesa de pollo (20 cm)', desc: 'Sándwich de milanesa de pollo de 20 cm', precio: 12000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-  { nombre: 'Picada milanesa de pollo x 2', desc: 'Picada de milanesa de pollo para dos personas', precio: 20000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-  { nombre: 'Triple de pollo + 1/2 docena de empanadas', desc: 'Triple de pollo y media docena de empanadas', precio: 21000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' },
-  { nombre: 'Caja XXI Burguer', desc: 'Caja de hamburguesas con pan Bimbo', precio: 25000, video: 'assets/videos/hamburguesa-prueba.mp4', img: 'assets/img/hamburguesa-prueba.jpg' }
+  { nombre: 'Caja XL Beto’s', desc: 'Dos sándwiches de milanesa de carne, papas fritas y pote de mayonesa casera', precio: 28000, img: 'assets/img/hamburguesa-prueba.jpg' },
+  { nombre: 'Dos Burguer con papas fritas', desc: 'Dos hamburguesas con papas fritas', precio: 13000, img: 'assets/img/hamburguesa-prueba.jpg' },
+  { nombre: '1/2 Muzza + 1/2 docena de empanadas', desc: 'Media pizza muzza y media docena de empanadas', precio: 15000, img: 'assets/img/hamburguesa-prueba.jpg', elegir: [{ titulo: 'Empanadas', opciones: ['Carne', 'Jamón y queso'] }] },
+  { nombre: 'Sándwich de milanesa de pollo (20 cm)', desc: 'Sándwich de milanesa de pollo de 20 cm', precio: 12000, img: 'assets/img/hamburguesa-prueba.jpg' },
+  { nombre: 'Picada milanesa de pollo x 2', desc: 'Picada de milanesa de pollo para dos personas', precio: 20000, img: 'assets/img/hamburguesa-prueba.jpg' },
+  { nombre: 'Triple de pollo + 1/2 docena de empanadas', desc: 'Triple de pollo y media docena de empanadas', precio: 21000, img: 'assets/img/hamburguesa-prueba.jpg' },
+  { nombre: 'Caja XXI Burguer', desc: 'Caja de hamburguesas con pan Bimbo', precio: 25000, img: 'assets/img/hamburguesa-prueba.jpg' }
 ];
 
 // ---------------------------------------------------------------------

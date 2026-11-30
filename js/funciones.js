@@ -26,7 +26,7 @@ const logo = document.getElementById('logo');
 logo.src = NEGOCIO.logo;
 logo.alt = NEGOCIO.nombre;
 document.getElementById('negocio-nombre').textContent = NEGOCIO.nombre;
-document.getElementById('negocio-lema').textContent = NEGOCIO.lema;
+document.getElementById('negocio-ciudad').textContent = NEGOCIO.ciudad;
 document.getElementById('negocio-dias').textContent = NEGOCIO.dias;
 document.getElementById('negocio-dir').textContent = NEGOCIO.direccion;
 if (MESA) {
@@ -35,6 +35,36 @@ if (MESA) {
   liMesa.hidden = false;
 }
 document.getElementById('negocio-wsp').href = 'https://wa.me/' + NEGOCIO.whatsapp;
+
+// Valoración con estrellas y estado "Abierto ahora" / "Cerrado" (datos en NEGOCIO, carta.js)
+function minutos(hhmm) { const p = hhmm.split(':'); return Number(p[0]) * 60 + Number(p[1]); }
+function estaAbierto() {
+  const h = NEGOCIO.horarios;
+  if (!h) return null;
+  try {
+    const f = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Argentina/Buenos_Aires', weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const g = function (t) { return f.filter(function (x) { return x.type === t; })[0].value; };
+    const hoy = { Sun: 0, Mon: 1, Tue: 2, Wed: 3, Thu: 4, Fri: 5, Sat: 6 }[g('weekday')];
+    const ahora = Number(g('hour')) * 60 + Number(g('minute'));
+    const desde = minutos(h.desde), hasta = minutos(h.hasta);
+    const ayer = (hoy + 6) % 7;
+    if (desde < hasta) return h.dias.indexOf(hoy) > -1 && ahora >= desde && ahora < hasta;
+    return (h.dias.indexOf(hoy) > -1 && ahora >= desde) || (h.dias.indexOf(ayer) > -1 && ahora < hasta);
+  } catch (e) { return null; }
+}
+function pintarEstado() {
+  const val = typeof NEGOCIO.valoracion === 'number';
+  document.getElementById('negocio-valoracion-caja').hidden = !val;
+  if (val) document.getElementById('negocio-valoracion').textContent = NEGOCIO.valoracion.toFixed(1).replace('.', ',');
+  const ab = estaAbierto();
+  const el = document.getElementById('negocio-abierto');
+  el.hidden = ab === null;
+  el.classList.toggle('cerrado', ab === false);
+  if (ab !== null) document.getElementById('negocio-abierto-txt').textContent = ab ? 'Abierto ahora' : 'Cerrado';
+  document.getElementById('negocio-sep').hidden = !(val && ab !== null);
+}
+pintarEstado();
+setInterval(pintarEstado, 60000);
 document.getElementById('pie').textContent = NEGOCIO.nombre + ' · ' + NEGOCIO.direccion;
 
 // Dibujo de categorías y platos
@@ -218,6 +248,7 @@ function activarZoom(caja, video) {
 // Muestra el video del plato; si no tiene o el archivo no existe, "Video próximamente"
 let videoMostrado = null; // video que se está mostrando (para no recargarlo si no cambió)
 function mostrarMedia(plato, variante) {
+  if (plato.categoria === 'promos') { mostrarImagenPromo(plato); videoMostrado = null; return; }
   // El video depende de la variante elegida (ej: pizza casera vs masa madre); si no tiene, usa el del plato
   const src = (variante && variante.video) || plato.video;
   const poster = (variante && variante.img) || plato.img;
@@ -379,20 +410,18 @@ function seleccionCompleta() {
   return s;
 }
 
-function textoMaximoItems() {
-  return 'Tu pedido ya tiene ' + Carrito.MAX_ITEMS + ' productos distintos, que es el máximo. Enviá este pedido y después hacé otro.';
+// Suma al carrito; si ya está el máximo de productos distintos, avisa y devuelve false
+function agregarAlCarrito(s) {
+  if (Carrito.agregar(s)) return true;
+  errorPedido.textContent = 'Tu pedido ya tiene ' + Carrito.MAX_ITEMS + ' productos distintos, que es el máximo. Enviá este pedido y después hacé otro.';
+  errorPedido.hidden = false;
+  return false;
 }
 
-// Pedir ahora: agrega el plato al carrito (igual que "Agregar al pedido") y abre el carrito.
-// El pedido se envía por WhatsApp solo desde el carrito.
+// Pedir ahora: lo agrega al carrito y abre el carrito (el único botón que envía a WhatsApp es el del carrito)
 btnPedir.addEventListener('click', function () {
   const s = seleccionCompleta();
-  if (!s) return;
-  if (!Carrito.agregar(s)) {
-    errorPedido.textContent = textoMaximoItems();
-    errorPedido.hidden = false;
-    return;
-  }
+  if (!s || !agregarAlCarrito(s)) return;
   cerrarModal();
   abrirCarrito();
 });
@@ -439,17 +468,13 @@ btnAgregar.addEventListener('click', function () {
     cerrarModal(); // al cerrar vuelve al carrito
     return;
   }
-  if (!Carrito.agregar(s)) {
-    errorPedido.textContent = textoMaximoItems();
-    errorPedido.hidden = false;
-    return;
-  }
+  if (!agregarAlCarrito(s)) return;
   cerrarModal();
   avisarAgregado(s.nombre);
 });
 
-// Abre el modal de un plato. Con "item" (y su posición) abre en modo edición.
-function abrirPlato(plato, boton, item, indice) {
+// Carga el contenido del modal (con "item" y su posición, en modo edición)
+function cargarPlato(plato, item, indice) {
   document.getElementById('m-nombre').textContent = plato.nombre;
   document.getElementById('m-desc').textContent = plato.desc;
   document.getElementById('m-cat').textContent = plato.categoriaNombre;
@@ -465,6 +490,12 @@ function abrirPlato(plato, boton, item, indice) {
   videoMostrado = null;
   mostrarMedia(plato, sel.variante === null ? null : plato.variantes[sel.variante]);
   document.querySelector('.hoja').scrollTop = 0;
+  actualizarNavPromos(plato, item);
+}
+
+// Abre el modal de un plato. Con "item" (y su posición) abre en modo edición.
+function abrirPlato(plato, boton, item, indice) {
+  cargarPlato(plato, item, indice);
   ultimoBoton = boton;
   modal.classList.add('abierto');
   modal.setAttribute('aria-hidden', 'false');
@@ -506,3 +537,44 @@ modal.addEventListener('click', function (e) { if (e.target === modal) cerrarMod
 document.addEventListener('keydown', function (e) {
   if (e.key === 'Escape' && modal.classList.contains('abierto')) cerrarModal();
 });
+
+// ---------- Promos dentro del modal: imagen (sin video) y navegación entre promos ----------
+function mostrarImagenPromo(plato) {
+  zonaMedia.innerHTML =
+    '<div class="promo-img"><span class="promo-img-ico" aria-hidden="true">' + ICONOS.promo + '</span>' +
+    (plato.img ? '<img src="' + plato.img + '" alt="' + plato.nombre + '" onerror="this.remove()">' : '') + '</div>';
+}
+
+const navPromo = document.getElementById('promo-nav');
+const cajaMedia = document.querySelector('.media-caja');
+let navPromoActiva = false;
+
+// Muestra las flechas y el contador solo si el modal se abrió desde una promo (no al editar desde el carrito)
+function actualizarNavPromos(plato, item) {
+  navPromoActiva = !item && plato.categoria === 'promos' && PROMOS.length > 1;
+  navPromo.hidden = !navPromoActiva;
+  cajaMedia.classList.toggle('es-promo', navPromoActiva);
+  if (navPromoActiva) document.getElementById('pn-cuenta').textContent = (PROMOS.indexOf(plato) + 1) + ' / ' + PROMOS.length;
+}
+function irAPromo(delta) {
+  if (!navPromoActiva) return;
+  const i = PROMOS.indexOf(platoActual);
+  cargarPlato(PROMOS[(i + delta + PROMOS.length) % PROMOS.length]);
+}
+document.getElementById('pn-prev').addEventListener('click', function () { irAPromo(-1); });
+document.getElementById('pn-next').addEventListener('click', function () { irAPromo(1); });
+document.addEventListener('keydown', function (e) {
+  if (!modal.classList.contains('abierto')) return;
+  if (e.key === 'ArrowLeft') irAPromo(-1);
+  if (e.key === 'ArrowRight') irAPromo(1);
+});
+// Deslizar con el dedo sobre la imagen
+let toque = null;
+cajaMedia.addEventListener('pointerdown', function (e) { toque = { x: e.clientX, y: e.clientY }; });
+cajaMedia.addEventListener('pointerup', function (e) {
+  if (!toque || !navPromoActiva) { toque = null; return; }
+  const dx = e.clientX - toque.x, dy = e.clientY - toque.y;
+  toque = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) irAPromo(dx < 0 ? 1 : -1);
+});
+cajaMedia.addEventListener('pointercancel', function () { toque = null; });

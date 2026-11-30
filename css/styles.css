@@ -19,16 +19,25 @@ a{color:inherit;text-decoration:none}
 [hidden]{display:none!important}
 :focus-visible{outline:2px solid var(--naranja);outline-offset:2px}
 
+
 /* Cabecera */
-.banda{height:8px;background:linear-gradient(90deg,var(--celeste) 0 33.3%,#fff 33.3% 66.6%,var(--celeste) 66.6%);border-bottom:1px solid var(--borde)}
-.cab-in{display:flex;align-items:center;gap:1.2rem;max-width:1200px;margin:0 auto;padding:1.2rem 1.2rem .8rem}
-.logo{flex:0 0 auto;width:96px;height:96px;object-fit:contain;padding:4px;border-radius:50%;background:#fff;border:1px solid var(--borde);box-shadow:0 1px 6px rgba(42,28,18,.08)}
-h1{font:800 clamp(1.9rem,5vw,2.8rem)/1 var(--titulos);letter-spacing:.01em}
-.lema{color:var(--gris);margin:.25rem 0 .5rem}
-.datos{display:flex;flex-wrap:wrap;gap:.4rem .6rem;list-style:none}
-.datos li{padding:.15rem .85rem;border:1px solid var(--borde);border-radius:999px;font-size:.88rem;font-weight:500;background:#fff}
-.datos li a{display:block}
-.datos li.mesa{background:var(--naranja);border-color:var(--naranja);color:#fff;font-weight:700}
+.cabecera{max-width:1200px;margin:0 auto;padding:.7rem .8rem 0}
+.cab-card{display:flex;align-items:center;gap:.9rem;padding:.9rem 1rem;background:#fff;border-radius:22px;box-shadow:0 4px 16px rgba(42,28,18,.1)}
+.logo{flex:0 0 auto;width:68px;height:68px;border-radius:50%;object-fit:contain;background:#fff;box-shadow:0 2px 8px rgba(42,28,18,.22)}
+.cab-info{flex:1;min-width:0}
+h1{font:700 clamp(1.35rem,5.6vw,2rem)/1.1 var(--texto);letter-spacing:-.01em}
+.cab-estado{display:flex;align-items:center;flex-wrap:wrap;gap:.3rem .5rem;margin-top:.35rem;font-size:.92rem;font-weight:600}
+.estrellas{color:#f2a900;font-size:1rem;letter-spacing:.04em}
+.cab-sep{color:#b8aca2}
+.abierto{display:inline-flex;align-items:center;gap:.35rem;font-weight:700;color:#1e9e5a}
+.abierto.cerrado{color:#8a7f77}
+.luz{width:9px;height:9px;border-radius:50%;background:currentColor}
+.cab-wsp{flex:0 0 auto;width:56px;height:56px;display:grid;place-items:center;border-radius:50%;background:#25D366;box-shadow:0 3px 10px rgba(37,211,102,.45)}
+.cab-wsp svg{width:30px;height:30px}
+.cab-linea{margin:.9rem 0 0;text-align:center;color:#7a6e66;font-size:.95rem;font-weight:500}
+.cab-linea .cab-sep{margin:0 .4rem}
+.mesa-chip{display:inline-block;margin-left:.6rem;padding:.1rem .75rem;border-radius:999px;background:var(--naranja);color:#fff;font-size:.85rem;font-weight:700}
+@media(min-width:700px){.logo{width:84px;height:84px}.cab-wsp{width:60px;height:60px}}
 
 /* Barra de búsqueda y categorías */
 .barra{position:sticky;top:0;z-index:10;background:var(--fondo);border-bottom:1px solid var(--borde)}
@@ -172,7 +181,7 @@ footer{text-align:center;padding:1.6rem 1rem 6.5rem;color:var(--gris);font-size:
 .promo::after{content:"";position:absolute;inset:0;background:linear-gradient(to top,rgba(42,28,18,.9) 0,rgba(42,28,18,.4) 55%,transparent 100%)}
 .promo-txt{position:relative;z-index:1;width:100%;padding:1rem 1.1rem 1.1rem}
 .promo h3{font:800 1.6rem/1.05 var(--titulos);text-transform:uppercase;letter-spacing:.02em}
-.promo p{margin:.3rem 0 .75rem;font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-clamp:2;}
+.promo p{margin:.3rem 0 .75rem;font-size:.9rem;line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-clamp:2}
 .promo-pie{display:flex;align-items:center;justify-content:space-between;gap:.8rem}
 .promo-precio{font:800 1.6rem var(--titulos)}
 .promo-btn{padding:.6rem 1.1rem;border:0;border-radius:999px;background:var(--rojo);color:#fff;font:700 .95rem var(--texto);cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.35)}
@@ -198,6 +207,40 @@ footer{text-align:center;padding:1.6rem 1rem 6.5rem;color:var(--gris);font-size:
 .pago-aviso-hoja{padding:1.4rem 1.3rem 1.2rem;text-align:center}
 .pago-aviso-hoja p{margin:.6rem 0 1.1rem;color:var(--marron);line-height:1.4}
 
+/* Retiro / delivery */
+.c-envio{margin-top:.7rem;padding:.7rem .8rem;border-radius:12px;background:var(--crema);border:1.5px dashed var(--naranja);font-size:.88rem}
+.c-envio p{margin-bottom:.4rem;word-break:break-word}
+.c-envio button{padding:0;border:0;background:none;color:var(--naranja-osc);font:600 .85rem var(--texto);text-decoration:underline;cursor:pointer}
+.d-hoja{padding:1.3rem 1.1rem 1.1rem}
+.d-ayuda{margin:.3rem 0 .9rem;color:var(--gris);font-size:.9rem}
+.d-campo{margin-bottom:.75rem}
+.d-campo label,.d-campo .opc-titulo{display:block;margin-bottom:.3rem;font:600 .9rem var(--texto);text-transform:none;letter-spacing:0}
+.d-campo input[type=text]{width:100%;padding:.7rem .9rem;font:500 1rem var(--texto);color:var(--marron);border:1.5px solid var(--borde);border-radius:12px;background:#fff}
+.d-campo input[type=text]:focus{outline:2px solid var(--naranja);border-color:transparent}
+.d-err{display:none;margin-top:.25rem;color:var(--rojo-osc);font-size:.8rem;font-weight:600}
+.d-campo.mal .d-err{display:block}
+.d-campo.mal input[type=text]{border-color:var(--rojo)}
+.d-botones{display:flex;gap:.6rem;margin-top:1.1rem}
+.d-botones button{flex:1}
+
+.d-campo select{width:100%;padding:.7rem .9rem;font:500 1rem var(--texto);color:var(--marron);border:1.5px solid var(--borde);border-radius:12px;background:#fff}
+.d-campo select:disabled{background:#f3ede6;color:var(--gris)}
+.d-campo.mal select{border-color:var(--rojo)}
+.d-costo{display:block;margin-top:.35rem;font-size:.85rem;font-weight:700;color:var(--naranja-osc)}
+.c-envio-linea{display:flex;justify-content:space-between;margin-bottom:.35rem;font-size:.95rem;color:var(--gris)}
+
+/* Promos dentro del modal: imagen y navegación */
+.promo-img{position:relative;display:grid;place-items:center;height:clamp(260px,44vh,440px);overflow:hidden;border-radius:16px;background:linear-gradient(135deg,#7a3e12,#c4560a 55%,#ee7a12)}
+.promo-img-ico{font-size:5rem;opacity:.4}
+.promo-img img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.promo-nav{position:absolute;inset:0;z-index:2;pointer-events:none}
+.pn{position:absolute;top:50%;transform:translateY(-50%);width:40px;height:40px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);box-shadow:0 1px 6px rgba(0,0,0,.35);cursor:pointer;pointer-events:auto}
+.pn-prev{left:8px}
+.pn-next{right:8px}
+.pn svg{width:20px;height:20px;fill:none;stroke:var(--marron);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.pn-cuenta{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:.15rem .7rem;border-radius:999px;background:rgba(42,28,18,.72);color:#fff;font-size:.8rem;font-weight:700}
+.media-caja.es-promo{touch-action:pan-y}
+
 /* Opciones del plato */
 .m-opc{padding:.3rem .35rem .6rem}
 .opc-grupo{margin-top:.8rem}
@@ -213,20 +256,6 @@ footer{text-align:center;padding:1.6rem 1rem 6.5rem;color:var(--gris);font-size:
 .chip input:disabled+span{opacity:.4;cursor:not-allowed}
 
 @media(max-width:600px){
-  .logo{width:72px;height:72px}
   .grilla{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
-/* Retira / delivery y formulario de datos (Sprint 10) */
-.c-entrega-res{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin-top:.7rem;padding:.6rem .8rem;border:1.5px dashed var(--naranja);border-radius:14px;background:var(--crema);font-size:.88rem;line-height:1.3}
-.c-entrega-res span{min-width:0;word-break:break-word}
-.c-entrega-res .c-editar{flex:0 0 auto;margin-top:0}
-.delivery-hoja{padding:1.3rem 1.2rem 1.2rem}
-.campo{margin-top:.8rem}
-.campo label{display:block;margin-bottom:.25rem;font:700 .95rem var(--titulos);text-transform:uppercase;letter-spacing:.04em}
-.campo input{width:100%;padding:.7rem .9rem;font:500 1rem var(--texto);color:var(--marron);border:1.5px solid var(--borde);border-radius:12px;background:#fff}
-.campo input:focus{outline:2px solid var(--naranja);border-color:transparent}
-.campo.falta input{border-color:var(--rojo);background:#fff1f1}
-.campo.falta label{color:var(--rojo-osc)}
-.delivery-hoja .m-error{margin-top:.9rem;margin-bottom:0}
-.d-botones{margin-top:1rem}

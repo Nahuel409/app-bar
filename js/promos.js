@@ -1,8 +1,9 @@
-// Galería de promos: se dibuja a partir de PROMOS (carta.js).
-// Tocar la promo abre el modal del plato (opciones, "Agregar al pedido", "Pedir ahora").
-// El botón rojo agrega la promo al carrito y abre el carrito; si la promo necesita elegir algo (ej: sabor de empanadas),
-// el botón abre el modal para que lo elija. El envío por WhatsApp se hace solo desde el carrito.
-// Depende de: PROMOS y PLATOS (carta.js), abrirPlato() (funciones.js), Carrito (carrito.js), abrirCarrito() (carrito-ui.js), precio().
+// Galería de promos: se dibuja a partir de PROMOS (carta.js). Las promos son SOLO imágenes (sin video).
+// - Tocar la promo abre el modal (ahí se puede deslizar a la anterior / siguiente sin cerrar).
+// - El botón rojo agrega la promo al carrito y abre el carrito; si la promo pide elegir algo
+//   (ej: sabor de empanadas) abre el modal para que lo elija.
+// - En la pantalla de inicio la galería avanza sola cada 3 segundos (no dentro del modal).
+// Depende de: PROMOS y PLATOS (carta.js), Carrito, abrirCarrito(), mostrarToast() (carrito-ui.js), abrirPlato() y precio() (funciones.js).
 (function () {
   const sec = document.getElementById('promos');
   const riel = document.getElementById('promos-riel');
@@ -11,6 +12,9 @@
   const flDer = document.getElementById('promos-der');
   const buscar = document.getElementById('buscar');
   if (!PROMOS.length) return;
+
+  const INTERVALO_MS = 3000;     // cada cuánto avanza sola
+  const PAUSA_TRAS_TOCAR_MS = 8000; // si el cliente toca la galería, espera este tiempo antes de seguir sola
 
   function necesitaElegir(p) { return !!p.variantes || p.elegir.length > 0; }
 
@@ -31,14 +35,14 @@
   puntos.hidden = !hayVarias;
   sec.hidden = false;
 
-  // Promo sin opciones obligatorias: se agrega al carrito y se abre el carrito
-  function pedirDirecto(p) {
+  // Promo sin opciones obligatorias: va directo al carrito y se abre el carrito
+  function agregarDirecto(p) {
     const ok = Carrito.agregar({
       id: p.id, nombre: p.nombre, categoria: p.categoriaNombre, varTitulo: 'Opción', variante: null,
-      precio: p.precio, elegidas: [], cambios: [], quitar: []
+      precio: p.precio, cantidad: 1, elegidas: [], cambios: [], quitar: []
     });
-    if (!ok) window.alert('Tu pedido ya tiene ' + Carrito.MAX_ITEMS + ' productos distintos, que es el máximo. Enviá este pedido y después hacé otro.');
-    abrirCarrito();
+    if (ok) abrirCarrito();
+    else mostrarToast('Tu pedido ya tiene ' + Carrito.MAX_ITEMS + ' productos distintos, que es el máximo.');
   }
 
   riel.addEventListener('click', function (e) {
@@ -46,7 +50,7 @@
     if (b) {
       const p = PLATOS[b.dataset.id];
       if (!p) return;
-      if (necesitaElegir(p)) abrirPlato(p, b); else pedirDirecto(p);
+      if (necesitaElegir(p)) abrirPlato(p, b); else agregarDirecto(p);
       return;
     }
     const tarjeta = e.target.closest('.promo');
@@ -86,4 +90,29 @@
 
   // Mientras se busca un producto, la galería se oculta para no ocupar lugar
   buscar.addEventListener('input', function () { sec.hidden = buscar.value.trim() !== ''; });
+
+  // ---------- Avance automático (solo en la pantalla de inicio) ----------
+  let ultimaAccion = 0;   // última vez que el cliente tocó la galería
+  let encima = false;     // el mouse está arriba de la galería
+  let visible = true;     // la galería se ve en pantalla
+  const sinMovimiento = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  ['pointerdown', 'touchstart', 'wheel', 'keydown', 'focusin'].forEach(function (ev) {
+    sec.addEventListener(ev, function () { ultimaAccion = Date.now(); }, { passive: true });
+  });
+  sec.addEventListener('mouseenter', function () { encima = true; });
+  sec.addEventListener('mouseleave', function () { encima = false; ultimaAccion = Date.now(); });
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(function (en) { visible = en[0].isIntersecting; }).observe(sec);
+  }
+
+  function avanzar() {
+    if (document.hidden || !visible || encima || sec.hidden) return;
+    if (document.querySelector('.modal.abierto')) return; // con el modal, el carrito o el formulario abiertos no se mueve
+    if (Date.now() - ultimaAccion < PAUSA_TRAS_TOCAR_MS) return;
+    const ancho = riel.clientWidth || 1;
+    const i = Math.round(riel.scrollLeft / ancho);
+    riel.scrollTo({ left: ((i + 1) % PROMOS.length) * ancho, behavior: 'smooth' });
+  }
+  if (hayVarias && !sinMovimiento) setInterval(avanzar, INTERVALO_MS);
 })();
