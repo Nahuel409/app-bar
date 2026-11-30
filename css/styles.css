@@ -255,6 +255,13 @@ footer{text-align:center;padding:1.6rem 1rem 6.5rem;color:var(--gris);font-size:
 .chip input:focus-visible+span{outline:2px solid var(--naranja);outline-offset:2px}
 .chip input:disabled+span{opacity:.4;cursor:not-allowed}
 
+.hoja {color: var(--marron);}
+.hoja h3 {color: var(--marron);}
+.opc-titulo {color: var(--marron);}
+.c-info strong {color: var(--marron);}
+.c-n {color: var(--marron);}
+.c-total {color: var(--marron);}
+
 @media(max-width:600px){
   .grilla{grid-template-columns:1fr}
 }
