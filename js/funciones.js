@@ -379,12 +379,22 @@ function seleccionCompleta() {
   return s;
 }
 
-// Pedir ahora: manda solo este plato por WhatsApp
+function textoMaximoItems() {
+  return 'Tu pedido ya tiene ' + Carrito.MAX_ITEMS + ' productos distintos, que es el máximo. Enviá este pedido y después hacé otro.';
+}
+
+// Pedir ahora: agrega el plato al carrito (igual que "Agregar al pedido") y abre el carrito.
+// El pedido se envía por WhatsApp solo desde el carrito.
 btnPedir.addEventListener('click', function () {
   const s = seleccionCompleta();
   if (!s) return;
-  s.cantidad = 1;
-  enviarWhatsApp([s]);
+  if (!Carrito.agregar(s)) {
+    errorPedido.textContent = textoMaximoItems();
+    errorPedido.hidden = false;
+    return;
+  }
+  cerrarModal();
+  abrirCarrito();
 });
 
 // Edición de un producto que ya está en el carrito (se abre el mismo modal con sus opciones cargadas)
@@ -430,7 +440,7 @@ btnAgregar.addEventListener('click', function () {
     return;
   }
   if (!Carrito.agregar(s)) {
-    errorPedido.textContent = 'Tu pedido ya tiene ' + Carrito.MAX_ITEMS + ' productos distintos, que es el máximo. Enviá este pedido y después hacé otro.';
+    errorPedido.textContent = textoMaximoItems();
     errorPedido.hidden = false;
     return;
   }

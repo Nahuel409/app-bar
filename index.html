@@ -115,6 +115,18 @@
     </div>
     <p class="c-vacio" id="c-vacio">Todavía no agregaste nada. Elegí un plato de la carta y tocá “Agregar al pedido”.</p>
     <ul class="c-lista" id="c-lista"></ul>
+    <!-- Retira / delivery (solo si no hay mesa, o sea si el cliente no entró desde un QR) -->
+    <div class="c-pago" id="c-entrega" hidden>
+      <div class="opc-titulo">¿Retirás en el local o es delivery? <em>Obligatorio</em></div>
+      <div class="chips">
+        <label class="chip"><input type="radio" name="o-entrega" value="retira"><span>Retiro en el local</span></label>
+        <label class="chip"><input type="radio" name="o-entrega" value="delivery"><span>Delivery</span></label>
+      </div>
+      <div class="c-entrega-res" id="c-entrega-res" hidden>
+        <span id="c-entrega-txt"></span>
+        <button type="button" class="c-editar" id="c-entrega-editar">Editar datos</button>
+      </div>
+    </div>
     <!-- Forma de pago (solo en el carrito) -->
     <div class="c-pago" id="c-pago" hidden>
       <div class="opc-titulo">¿Cómo vas a pagar? <em>Obligatorio</em></div>
@@ -135,6 +147,28 @@
       <button type="button" class="btn-pedir" id="c-enviar">Enviar pedido por WhatsApp</button>
       <button type="button" class="c-vaciar" id="c-vaciar">Vaciar pedido</button>
     </div>
+  </div>
+</div>
+
+<!-- Datos del delivery (se abre al elegir "Delivery" en el carrito) -->
+<div class="modal" id="delivery-modal" aria-hidden="true">
+  <div class="hoja delivery-hoja" role="dialog" aria-modal="true" aria-labelledby="d-titulo">
+    <h3 id="d-titulo">Datos para el delivery</h3>
+    <form id="d-form" novalidate>
+      <div class="campo"><label for="d-nombre">Nombre</label><input id="d-nombre" type="text" maxlength="40" autocomplete="given-name"></div>
+      <div class="campo"><label for="d-apellido">Apellido</label><input id="d-apellido" type="text" maxlength="40" autocomplete="family-name"></div>
+      <div class="campo"><label for="d-direccion">Dirección</label><input id="d-direccion" type="text" maxlength="80" autocomplete="street-address" placeholder="Calle y número"></div>
+      <div class="campo"><label for="d-barrio">Barrio</label><input id="d-barrio" type="text" maxlength="40"></div>
+      <div class="opc-grupo" id="d-ciudad-grupo">
+        <div class="opc-titulo">Ciudad</div>
+        <div class="chips" id="d-ciudades"></div>
+      </div>
+      <p class="m-error" id="d-error" role="alert" hidden></p>
+      <div class="m-botones d-botones">
+        <button type="button" class="btn-agregar" id="d-cancelar">Cancelar</button>
+        <button type="submit" class="btn-pedir" id="d-aceptar">Aceptar</button>
+      </div>
+    </form>
   </div>
 </div>
 

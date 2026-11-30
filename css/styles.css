@@ -217,3 +217,16 @@ footer{text-align:center;padding:1.6rem 1rem 6.5rem;color:var(--gris);font-size:
   .grilla{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important;animation:none!important}}
+/* Retira / delivery y formulario de datos (Sprint 10) */
+.c-entrega-res{display:flex;align-items:flex-start;justify-content:space-between;gap:.6rem;margin-top:.7rem;padding:.6rem .8rem;border:1.5px dashed var(--naranja);border-radius:14px;background:var(--crema);font-size:.88rem;line-height:1.3}
+.c-entrega-res span{min-width:0;word-break:break-word}
+.c-entrega-res .c-editar{flex:0 0 auto;margin-top:0}
+.delivery-hoja{padding:1.3rem 1.2rem 1.2rem}
+.campo{margin-top:.8rem}
+.campo label{display:block;margin-bottom:.25rem;font:700 .95rem var(--titulos);text-transform:uppercase;letter-spacing:.04em}
+.campo input{width:100%;padding:.7rem .9rem;font:500 1rem var(--texto);color:var(--marron);border:1.5px solid var(--borde);border-radius:12px;background:#fff}
+.campo input:focus{outline:2px solid var(--naranja);border-color:transparent}
+.campo.falta input{border-color:var(--rojo);background:#fff1f1}
+.campo.falta label{color:var(--rojo-osc)}
+.delivery-hoja .m-error{margin-top:.9rem;margin-bottom:0}
+.d-botones{margin-top:1rem}

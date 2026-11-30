@@ -1,8 +1,8 @@
 // Galería de promos: se dibuja a partir de PROMOS (carta.js).
 // Tocar la promo abre el modal del plato (opciones, "Agregar al pedido", "Pedir ahora").
-// El botón rojo pide la promo directo por WhatsApp; si la promo necesita elegir algo (ej: sabor de empanadas),
-// el botón abre el modal para que lo elija.
-// Depende de: PROMOS y PLATOS (carta.js), abrirPlato() (funciones.js), enviarWhatsApp() (whatsapp.js), precio() y limpio().
+// El botón rojo agrega la promo al carrito y abre el carrito; si la promo necesita elegir algo (ej: sabor de empanadas),
+// el botón abre el modal para que lo elija. El envío por WhatsApp se hace solo desde el carrito.
+// Depende de: PROMOS y PLATOS (carta.js), abrirPlato() (funciones.js), Carrito (carrito.js), abrirCarrito() (carrito-ui.js), precio().
 (function () {
   const sec = document.getElementById('promos');
   const riel = document.getElementById('promos-riel');
@@ -20,7 +20,7 @@
       (p.img ? '<img src="' + p.img + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
       '<div class="promo-txt"><h3>' + p.nombre + '</h3><p>' + p.desc + '</p>' +
       '<div class="promo-pie"><strong class="promo-precio">' + (p.variantes ? 'Desde ' : '') + precio(p.precio) + '</strong>' +
-      '<button type="button" class="promo-btn" data-id="' + p.id + '">' + (necesitaElegir(p) ? 'Elegir y pedir' : 'Pedir por WhatsApp') + '</button></div></div>' +
+      '<button type="button" class="promo-btn" data-id="' + p.id + '">' + (necesitaElegir(p) ? 'Elegir y pedir' : 'Pedir ahora') + '</button></div></div>' +
       '</article>';
   }).join('');
 
@@ -31,12 +31,14 @@
   puntos.hidden = !hayVarias;
   sec.hidden = false;
 
-  // Pedido directo de una promo sin opciones obligatorias
+  // Promo sin opciones obligatorias: se agrega al carrito y se abre el carrito
   function pedirDirecto(p) {
-    enviarWhatsApp([{
+    const ok = Carrito.agregar({
       id: p.id, nombre: p.nombre, categoria: p.categoriaNombre, varTitulo: 'Opción', variante: null,
-      precio: p.precio, cantidad: 1, elegidas: [], cambios: [], quitar: []
-    }]);
+      precio: p.precio, elegidas: [], cambios: [], quitar: []
+    });
+    if (!ok) window.alert('Tu pedido ya tiene ' + Carrito.MAX_ITEMS + ' productos distintos, que es el máximo. Enviá este pedido y después hacé otro.');
+    abrirCarrito();
   }
 
   riel.addEventListener('click', function (e) {
