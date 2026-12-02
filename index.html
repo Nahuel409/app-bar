@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Política de seguridad: solo se permite cargar scripts, imágenes y videos de esta misma página, y las fuentes de Google.
+     Si algún día algo no carga, mirar la consola del navegador: los bloqueos aparecen ahí. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self'; media-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'; frame-src 'none'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script src="js/seguridad.js"></script>
 <title>Carta</title>
 <link id="favicon" rel="icon" href="assets/img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -20,10 +25,10 @@
       <div class="cab-estado">
         <span class="cab-valoracion" id="negocio-valoracion-caja" hidden><span class="estrellas" aria-hidden="true">★★★★★</span> <strong id="negocio-valoracion"></strong></span>
         <span class="cab-sep" id="negocio-sep" aria-hidden="true" hidden>•</span>
-        <span class="abierto" id="negocio-abierto" hidden><i class="luz"></i><span id="negocio-abierto-txt"></span></span>
+        <span class="cab-abierto" id="negocio-abierto" hidden><i class="luz"></i><span id="negocio-abierto-txt"></span></span>
       </div>
     </div>
-    <a class="cab-wsp" id="negocio-wsp" href="#" target="_blank" rel="noopener" aria-label="Escribinos por WhatsApp">
+    <a class="cab-wsp" id="negocio-wsp" href="#" target="_blank" rel="noopener noreferrer" aria-label="Escribinos por WhatsApp">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3Z" fill="none" stroke="#fff" stroke-width="1.8" stroke-linejoin="round"/><path d="M9.2 7.8c-.4 0-.9.5-1 1.2-.2 2.4 3.9 6.4 6.6 6.2.7-.1 1.2-.6 1.2-1l-.1-.5-1.6-.9-.9.8c-1-.4-2-1.4-2.4-2.4l.8-.9-.9-1.6-.5-.2Z" fill="#fff"/></svg>
     </a>
   </div>
@@ -31,7 +36,7 @@
 </header>
 
 <div class="buscar-caja">
-  <input id="buscar" type="search" placeholder="Buscar por productos" aria-label="Buscar por productos" autocomplete="off">
+  <input id="buscar" type="search" maxlength="60" placeholder="Buscar por productos" aria-label="Buscar por productos" autocomplete="off">
 </div>
 
 <!-- Galería de promos: se arma desde js/promos.js a partir de PROMOS (carta.js) -->
@@ -147,12 +152,13 @@
         <div class="c-dato"><span>Alias</span><strong id="c-alias"></strong><button type="button" id="c-copiar-alias">Copiar</button></div>
         <div class="c-dato"><span>Titular</span><strong id="c-titular"></strong></div>
         <div class="c-dato"><span>Monto</span><strong id="c-monto"></strong><button type="button" id="c-copiar-monto">Copiar</button></div>
+        <p class="c-nota" id="c-monto-nota" hidden>El costo del envío se confirma por WhatsApp: transferí solo el total de los productos.</p>
       </div>
     </div>
     <div class="m-acciones" id="c-pie" hidden>
       <p class="m-error" id="c-error-pago" role="alert" hidden></p>
       <div class="c-envio-linea" id="c-envio-linea" hidden><span>Envío</span><span id="c-envio-precio"></span></div>
-      <div class="c-total"><span>Total</span><strong id="c-total"></strong></div>
+      <div class="c-total"><span id="c-total-label">Total</span><strong id="c-total"></strong></div>
       <button type="button" class="btn-pedir" id="c-enviar">Enviar pedido por WhatsApp</button>
       <button type="button" class="c-vaciar" id="c-vaciar">Vaciar pedido</button>
     </div>
@@ -174,19 +180,22 @@
     <form id="d-form" novalidate>
       <h3 id="d-titulo">Datos para el delivery</h3>
       <p class="d-ayuda">Completá todos los datos para que podamos llevarte el pedido.</p>
-      <div class="d-campo"><label for="d-nombre">Nombre</label><input id="d-nombre" type="text" maxlength="40" autocomplete="given-name"><span class="d-err">Completá este dato</span></div>
-      <div class="d-campo"><label for="d-apellido">Apellido</label><input id="d-apellido" type="text" maxlength="40" autocomplete="family-name"><span class="d-err">Completá este dato</span></div>
-      <div class="d-campo"><label for="d-direccion">Dirección (calle y número)</label><input id="d-direccion" type="text" maxlength="80" autocomplete="street-address"><span class="d-err">Completá este dato</span></div>
+      <div class="d-campo"><label for="d-nombre">Nombre</label><input id="d-nombre" type="text" maxlength="40" autocapitalize="words" spellcheck="false" autocomplete="given-name"><span class="d-err">Completá este dato</span></div>
+      <div class="d-campo"><label for="d-apellido">Apellido</label><input id="d-apellido" type="text" maxlength="40" autocapitalize="words" spellcheck="false" autocomplete="family-name"><span class="d-err">Completá este dato</span></div>
+      <div class="d-campo"><label for="d-direccion">Dirección (calle y número)</label><input id="d-direccion" type="text" maxlength="80" spellcheck="false" autocomplete="street-address"><span class="d-err">Completá este dato</span></div>
       <div class="d-campo" id="d-campo-ciudad">
         <div class="opc-titulo">Ciudad</div>
         <div class="chips" id="d-ciudades"></div><!-- se arma desde ENVIO (carta.js) -->
         <span class="d-err">Elegí la ciudad</span>
       </div>
-      <div class="d-campo">
+      <div class="d-campo" id="d-campo-barrio">
         <label for="d-barrio">Barrio</label>
-        <select id="d-barrio" disabled></select>
+        <div class="combo">
+          <input id="d-barrio" type="text" role="combobox" aria-expanded="false" aria-controls="d-barrio-lista" aria-autocomplete="list" autocomplete="off" spellcheck="false" maxlength="60" placeholder="Elegí primero la ciudad" disabled>
+          <ul class="combo-lista" id="d-barrio-lista" role="listbox" hidden></ul>
+        </div>
         <span class="d-costo" id="d-costo" hidden></span>
-        <span class="d-err">Elegí el barrio</span>
+        <span class="d-err">Elegí un barrio de la lista (o “Otro”)</span>
       </div>
       <div class="d-botones">
         <button type="button" class="btn-agregar" id="d-cancelar">Cancelar</button>

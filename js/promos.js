@@ -19,12 +19,12 @@
   function necesitaElegir(p) { return !!p.variantes || p.elegir.length > 0; }
 
   riel.innerHTML = PROMOS.map(function (p) {
-    return '<article class="promo" data-id="' + p.id + '" tabindex="0" role="button" aria-label="Ver promo ' + p.nombre + '">' +
+    return '<article class="promo" data-id="' + esc(p.id) + '" tabindex="0" role="button" aria-label="Ver promo ' + esc(p.nombre) + '">' +
       '<span class="promo-ico" aria-hidden="true">' + ICONOS.promo + '</span>' +
-      (p.img ? '<img src="' + p.img + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
-      '<div class="promo-txt"><h3>' + p.nombre + '</h3><p>' + p.desc + '</p>' +
+      (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" data-quitar-si-falla>' : '') +
+      '<div class="promo-txt"><h3>' + esc(p.nombre) + '</h3><p>' + esc(p.desc) + '</p>' +
       '<div class="promo-pie"><strong class="promo-precio">' + (p.variantes ? 'Desde ' : '') + precio(p.precio) + '</strong>' +
-      '<button type="button" class="promo-btn" data-id="' + p.id + '">' + (necesitaElegir(p) ? 'Elegir y pedir' : 'Pedir ahora') + '</button></div></div>' +
+      '<button type="button" class="promo-btn" data-id="' + esc(p.id) + '">' + (necesitaElegir(p) ? 'Elegir y pedir' : 'Pedir ahora') + '</button></div></div>' +
       '</article>';
   }).join('');
 

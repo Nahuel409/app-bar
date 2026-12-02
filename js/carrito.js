@@ -31,40 +31,62 @@ const Carrito = (function () {
     ].join('|');
   }
 
-  // Al cargar, se revisa cada ítem contra la carta actual: si un plato o tamaño ya no existe se descarta,
-  // y el precio siempre es el vigente (por si se actualizaron los precios).
+  // Al cargar, cada ítem guardado en el celular se RECONSTRUYE a partir de la carta actual:
+// solo se conserva lo que coincide exactamente con una opción real. Cualquier otro texto se descarta,
+// así nada manipulado en el almacenamiento del navegador puede llegar a la pantalla ni al mensaje.
   function revalidar(it) {
-    if (!it || !PLATOS[it.id]) return null;
-    if (!Array.isArray(it.elegidas) || !Array.isArray(it.cambios) || !Array.isArray(it.quitar)) return null;
+    if (!it || typeof it.id !== 'string') return null;
     const p = PLATOS[it.id];
+    if (!p) return null;
+    if (!Array.isArray(it.elegidas) || !Array.isArray(it.cambios) || !Array.isArray(it.quitar)) return null;
+
+    let variante = null;
     let pr = p.precio;
     if (p.variantes) {
       const v = p.variantes.filter(function (x) { return x.nombre === it.variante; })[0];
       if (!v) return null;
+      variante = v.nombre;
       pr = v.precio;
     }
-    // Las opciones guardadas tienen que seguir existiendo en la carta actual (por si se editó carta.js)
-    const okElegidas = p.elegir.every(function (g) {
-      return it.elegidas.some(function (e) { return e.titulo === g.titulo && g.opciones.indexOf(e.opcion) !== -1; });
-    }) && it.elegidas.length === p.elegir.length;
-    const okCambios = it.cambios.every(function (c) {
-      return p.cambios.some(function (x) { return x.de + ' → ' + x.por === c; });
-    });
-    const okQuitar = it.quitar.every(function (q) { return p.quitar.indexOf(q) !== -1; });
-    if (!okElegidas || !okCambios || !okQuitar) return null;
-    it.nombre = p.nombre;
-    it.categoria = p.categoriaNombre;
-    it.precio = pr;
-    it.cantidad = Math.max(1, Math.min(MAX, parseInt(it.cantidad, 10) || 1));
-    it.key = firmar(it);
-    return it;
+    if (it.elegidas.length !== p.elegir.length) return null;
+    const elegidas = [];
+    for (let i = 0; i < p.elegir.length; i++) {
+      const g = p.elegir[i];
+      const e = it.elegidas.filter(function (x) { return x && x.titulo === g.titulo; })[0];
+      const k = e ? g.opciones.indexOf(e.opcion) : -1;
+      if (k === -1) return null;
+      elegidas.push({ titulo: g.titulo, opcion: g.opciones[k] });
+    }
+    const cambios = [];
+    for (let i = 0; i < it.cambios.length; i++) {
+      const m = p.cambios.filter(function (x) { return x.de + ' → ' + x.por === it.cambios[i]; })[0];
+      if (!m) return null;
+      const t = m.de + ' → ' + m.por;
+      if (cambios.indexOf(t) === -1) cambios.push(t);
+    }
+    const quitar = [];
+    for (let i = 0; i < it.quitar.length; i++) {
+      const k = p.quitar.indexOf(it.quitar[i]);
+      if (k === -1) return null;
+      if (quitar.indexOf(p.quitar[k]) === -1) quitar.push(p.quitar[k]);
+    }
+    const limpio = {
+      id: p.id, nombre: p.nombre, categoria: p.categoriaNombre, varTitulo: p.varTitulo || 'Opción',
+      variante: variante, precio: pr,
+      cantidad: Math.max(1, Math.min(MAX, parseInt(it.cantidad, 10) || 1)),
+      elegidas: elegidas, cambios: cambios, quitar: quitar
+    };
+    limpio.key = firmar(limpio);
+    return limpio;
   }
 
   function cargar() {
     try {
-      const d = JSON.parse(localStorage.getItem(CLAVE));
+      const raw = localStorage.getItem(CLAVE);
+      if (!raw || raw.length > 200000) return; // un valor enorme no puede ser un carrito real
+      const d = JSON.parse(raw);
       if (!d || !Array.isArray(d.items) || Date.now() - d.t > VIDA_MS) return;
-      items = d.items.map(revalidar).filter(Boolean);
+      items = d.items.slice(0, MAX_ITEMS).map(revalidar).filter(Boolean);
     } catch (e) { items = []; }
   }
   function cambio() {

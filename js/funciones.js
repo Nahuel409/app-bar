@@ -72,13 +72,13 @@ CARTA.forEach(function (cat) {
   const link = document.createElement('a');
   link.href = '#' + cat.id;
   link.dataset.id = cat.id;
-  link.innerHTML = '<span class="ico">' + cat.icono + '</span><span>' + cat.nombre + '</span>';
+  link.innerHTML = '<span class="ico">' + cat.icono + '</span><span>' + esc(cat.nombre) + '</span>';
   cats.appendChild(link);
 
   const sec = document.createElement('section');
   sec.className = 'cat';
   sec.id = cat.id;
-  sec.innerHTML = '<h2>' + cat.nombre + '</h2><div class="grilla"></div>';
+  sec.innerHTML = '<h2>' + esc(cat.nombre) + '</h2><div class="grilla"></div>';
   const grilla = sec.querySelector('.grilla');
 
   cat.platos.forEach(function (p) {
@@ -87,14 +87,14 @@ CARTA.forEach(function (cat) {
     card.dataset.texto = limpio(p.nombre + ' ' + p.desc);
     // Foto: el ícono de la categoría queda de fondo; si hay imagen y carga bien, se pone encima
     card.innerHTML =
-      '<div class="foto" data-id="' + p.id + '">' +
+      '<div class="foto" data-id="' + esc(p.id) + '">' +
         '<span class="foto-ico" aria-hidden="true">' + cat.icono + '</span>' +
-        (p.img ? '<img src="' + p.img + '" alt="" loading="lazy" onerror="this.remove()">' : '') +
+        (p.img ? '<img src="' + esc(p.img) + '" alt="" loading="lazy" data-quitar-si-falla>' : '') +
         (p.video ? '<span class="play" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M8 5.5L19 12L8 18.5Z"/></svg></span>' : '') +
       '</div>' +
-      '<h3>' + p.nombre + '</h3><p>' + p.desc + '</p>' +
+      '<h3>' + esc(p.nombre) + '</h3><p>' + esc(p.desc) + '</p>' +
       '<div class="pie"><span class="precio">' + (p.variantes ? '<small>Desde</small> ' : '') + precio(p.precio) + '</span>' +
-      '<button type="button" class="ver" data-id="' + p.id + '">Ver plato</button>' +
+      '<button type="button" class="ver" data-id="' + esc(p.id) + '">Ver plato</button>' +
       '</div>';
     grilla.appendChild(card);
   });
@@ -257,7 +257,7 @@ function mostrarMedia(plato, variante) {
   videoMostrado = src;
   zonaMedia.innerHTML =
     '<div class="zoom-caja">' +
-      '<video muted loop playsinline autoplay preload="auto" aria-label="Video de ' + plato.nombre + '"></video>' +
+      '<video muted loop playsinline autoplay preload="auto" aria-label="Video de ' + esc(plato.nombre) + '"></video>' +
       '<div class="zoom-ctrl">' +
         '<button type="button" class="z-pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5.5L19 12L8 18.5Z"/></svg></button>' +
         '<span class="z-sep"></span>' +
@@ -293,7 +293,7 @@ function chip(tipo, nombreInput, valor, texto, extra) {
   return '<label class="chip ' + (extra || '') + '"><input type="' + tipo + '" name="' + nombreInput + '" value="' + valor + '"><span>' + texto + '</span></label>';
 }
 function grupo(titulo, obligatorio, chips) {
-  return '<div class="opc-grupo"' + (obligatorio ? ' data-obl="1"' : '') + '><div class="opc-titulo">' + titulo +
+  return '<div class="opc-grupo"' + (obligatorio ? ' data-obl="1"' : '') + '><div class="opc-titulo">' + esc(titulo) +
     (obligatorio ? ' <em>Obligatorio</em>' : '') + '</div><div class="chips">' + chips + '</div></div>';
 }
 
@@ -301,22 +301,22 @@ function dibujarOpciones(plato) {
   let h = '';
   if (plato.variantes) {
     h += grupo(plato.varTitulo || 'Elegí una opción', true, plato.variantes.map(function (v, i) {
-      return chip('radio', 'o-var', i, v.nombre + ' · <b>' + precio(v.precio) + '</b>');
+      return chip('radio', 'o-var', i, esc(v.nombre) + ' · <b>' + precio(v.precio) + '</b>');
     }).join(''));
   }
   plato.elegir.forEach(function (g, gi) {
     h += grupo(g.titulo, true, g.opciones.map(function (o, oi) {
-      return chip('radio', 'o-el-' + gi, oi, o);
+      return chip('radio', 'o-el-' + gi, oi, esc(o));
     }).join(''));
   });
   if (plato.cambios.length) {
     h += grupo('Cambios', false, plato.cambios.map(function (c, i) {
-      return chip('checkbox', 'o-cambio', i, 'Cambiar ' + c.de + ' por ' + c.por);
+      return chip('checkbox', 'o-cambio', i, 'Cambiar ' + esc(c.de) + ' por ' + esc(c.por));
     }).join(''));
   }
   if (plato.quitar.length) {
     h += grupo('¿Querés sacar algo?', false, plato.quitar.map(function (q, i) {
-      return chip('checkbox', 'o-sin', i, 'Sin ' + q, 'sin');
+      return chip('checkbox', 'o-sin', i, 'Sin ' + esc(q), 'sin');
     }).join(''));
   }
   contOpc.innerHTML = h;
@@ -542,7 +542,7 @@ document.addEventListener('keydown', function (e) {
 function mostrarImagenPromo(plato) {
   zonaMedia.innerHTML =
     '<div class="promo-img"><span class="promo-img-ico" aria-hidden="true">' + ICONOS.promo + '</span>' +
-    (plato.img ? '<img src="' + plato.img + '" alt="' + plato.nombre + '" onerror="this.remove()">' : '') + '</div>';
+    (plato.img ? '<img src="' + esc(plato.img) + '" alt="' + esc(plato.nombre) + '" data-quitar-si-falla>' : '') + '</div>';
 }
 
 const navPromo = document.getElementById('promo-nav');
@@ -578,3 +578,9 @@ cajaMedia.addEventListener('pointerup', function (e) {
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) irAPromo(dx < 0 ? 1 : -1);
 });
 cajaMedia.addEventListener('pointercancel', function () { toque = null; });
+
+// Las imágenes que no existen se sacan (sin usar atributos "onerror" dentro del HTML, que la política de seguridad no permite)
+document.addEventListener('error', function (e) {
+  const t = e.target;
+  if (t && t.tagName === 'IMG' && t.hasAttribute('data-quitar-si-falla')) t.remove();
+}, true);
