@@ -270,6 +270,10 @@ function mostrarMedia(plato, variante) {
   const video = caja.querySelector('video');
   if (poster) video.poster = poster;
   video.addEventListener('error', crearProximamente);
+  // Cuando se conoce el tamaño real del video, la caja toma su proporción (así no sobran franjas arriba y abajo)
+  video.addEventListener('loadedmetadata', function () {
+    if (video.videoWidth && video.videoHeight) caja.style.aspectRatio = video.videoWidth + ' / ' + video.videoHeight;
+  });
   video.src = src;
   activarZoom(caja, video);
   const r = video.play();
