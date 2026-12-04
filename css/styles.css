@@ -97,16 +97,9 @@ footer{text-align:center;padding:1.6rem 1rem 6.5rem;color:var(--gris);font-size:
 /* Zona de media (video) del modal */
 .media-caja{position:relative}
 #m-zona{position:relative}
-.zoom-caja{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:200px;max-height:clamp(260px,62vh,520px);border-radius:16px;background:#2a1c12;touch-action:none;user-select:none;-webkit-user-select:none;cursor:zoom-in}
+.zoom-caja{position:relative;overflow:hidden;width:100%;aspect-ratio:16/9;min-height:200px;max-height:clamp(260px,62vh,520px);border-radius:16px;background:#2a1c12;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
 .zoom-caja.ampliado{cursor:grab}
 .zoom-caja video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;transform-origin:center;will-change:transform;pointer-events:none;filter:brightness(1.08) saturate(1.06)} /* filter: aclara un poco el video; subir o borrar este valor si hace falta */
-.zoom-ctrl{position:absolute;right:10px;bottom:10px;z-index:2;display:flex;align-items:center;gap:6px;padding:5px;border-radius:999px;background:rgba(42,28,18,.55);backdrop-filter:blur(4px)}
-.zoom-ctrl button{width:38px;height:38px;display:grid;place-items:center;border:0;border-radius:50%;background:#fff;cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
-.zoom-ctrl svg{width:20px;height:20px;fill:none;stroke:var(--marron);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.z-sep{width:1px;height:22px;background:rgba(255,255,255,.4)}
-.z-pausa .i-play{display:none;fill:var(--marron)}
-.z-pausa.en-pausa .i-pausa{display:none}
-.z-pausa.en-pausa .i-play{display:block}
 
 /* Cartel "próximamente" cuando el plato todavía no tiene video */
 .proximamente{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.5rem;height:clamp(260px,44vh,440px);padding:1.2rem;border-radius:16px;text-align:center;color:#fff4e8;background:radial-gradient(circle at 50% 40%,#74502f 0%,#4a301c 55%,#2a1c12 100%)}
@@ -228,6 +221,24 @@ footer{text-align:center;padding:1.6rem 1rem 6.5rem;color:var(--gris);font-size:
 .d-campo.mal select{border-color:var(--rojo)}
 .d-costo{display:block;margin-top:.35rem;font-size:.85rem;font-weight:700;color:var(--naranja-osc)}
 .c-envio-linea{display:flex;justify-content:space-between;margin-bottom:.35rem;font-size:.95rem;color:var(--gris)}
+
+.z-indicador{position:absolute;left:50%;top:50%;z-index:2;width:64px;height:64px;margin:-32px 0 0 -32px;display:grid;place-items:center;border-radius:50%;background:rgba(42,28,18,.55);opacity:0;pointer-events:none}
+.z-indicador.ver{animation:z-ind .7s ease-out}
+@keyframes z-ind{0%{opacity:.95;transform:scale(.85)}100%{opacity:0;transform:scale(1.25)}}
+.z-indicador svg{width:30px;height:30px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.z-indicador .i-pausa,.z-indicador .i-play{display:none}
+.z-indicador.es-pausa .i-pausa{display:block}
+.z-indicador.es-play .i-play{display:block;fill:#fff;stroke:none}
+.z-pista{position:absolute;left:50%;top:10px;transform:translateX(-50%);z-index:2;max-width:calc(100% - 100px);padding:.3rem .8rem;border-radius:999px;background:rgba(42,28,18,.7);color:#fff;font-size:.78rem;font-weight:600;text-align:center;pointer-events:none}
+
+.zoom-ctrl{position:absolute;right:8px;bottom:8px;z-index:3;display:flex;align-items:center;gap:6px}
+.z-panel{display:flex;align-items:center;gap:6px;padding:4px;border-radius:999px;background:rgba(42,28,18,.6);backdrop-filter:blur(4px)}
+.zoom-ctrl button{width:36px;height:36px;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(255,255,255,.92);cursor:pointer;box-shadow:0 1px 4px rgba(0,0,0,.3)}
+.z-menu{opacity:.8}
+.zoom-ctrl svg{width:19px;height:19px;fill:none;stroke:var(--marron);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.z-pausa .i-play{display:none;fill:var(--marron);stroke:none}
+.z-pausa.en-pausa .i-pausa{display:none}
+.z-pausa.en-pausa .i-play{display:block}
 
 /* Barrio con búsqueda */
 .combo{position:relative}

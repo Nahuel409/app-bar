@@ -170,13 +170,21 @@ function crearProximamente() {
     '</div>';
 }
 
-// Zoom del video: botones + / − / reset, pellizco con dos dedos, rueda del mouse,
-// doble toque y arrastre para moverse cuando está ampliado.
+// Control del video con gestos y con UN solo botón chico en la esquina inferior derecha, que al tocarlo despliega
+// pausa, −, + y restablecer (se pliegan solos a los 5 segundos o al tocar el video), para no tapar la comida:
+//   un toque ......... pausa / reanuda            doble toque (o doble clic) ... acerca / aleja
+//   pellizco ......... zoom                       arrastrar con zoom ............ mover la imagen
+//   rueda del mouse .. zoom                       teclado (con el video enfocado) Espacio/Enter pausa, + y − zoom, 0 restablece
 function activarZoom(caja, video) {
   const MAX = 4;
   let s = 1, x = 0, y = 0;
   const punteros = new Map();
-  let dist0 = 0, s0 = 1, x0 = 0, y0 = 0, px0 = 0, py0 = 0, ultimoToque = 0;
+  let dist0 = 0, s0 = 1, x0 = 0, y0 = 0, px0 = 0, py0 = 0;
+  let multitoque = false, ultimoToque = 0, esperaToque = null;
+  const indicador = caja.querySelector('.z-indicador');
+  const menu = caja.querySelector('.z-menu');
+  const panel = caja.querySelector('.z-panel');
+  let tPanel = null;
 
   function aplicar() {
     s = Math.max(1, Math.min(MAX, s));
@@ -196,11 +204,29 @@ function activarZoom(caja, video) {
     if (p) { px0 = p.x; py0 = p.y; x0 = x; y0 = y; }
     if (punteros.size === 2) { dist0 = distancia(); s0 = s; }
   }
+  // Pausa / reanuda y muestra un instante el ícono en el centro como confirmación
+  function alternarPausa() {
+    if (video.paused) { const r = video.play(); if (r && typeof r.catch === 'function') r.catch(function () {}); }
+    else video.pause();
+    indicador.classList.remove('ver', 'es-pausa', 'es-play');
+    void indicador.offsetWidth; // reinicia la animación
+    indicador.classList.add(video.paused ? 'es-pausa' : 'es-play', 'ver');
+  }
+
+  // Despliega o pliega los botones. Se pliegan solos a los 5 segundos
+  function mostrarPanel(ver) {
+    panel.hidden = !ver;
+    menu.setAttribute('aria-expanded', ver ? 'true' : 'false');
+    clearTimeout(tPanel);
+    if (ver) tPanel = setTimeout(function () { mostrarPanel(false); }, 5000);
+  }
 
   caja.addEventListener('pointerdown', function (e) {
-    if (e.target.closest('.zoom-ctrl')) return;
+    if (e.target.closest('.zoom-ctrl')) return; // los botones tienen su propio manejo
+    mostrarPanel(false);
     caja.setPointerCapture(e.pointerId);
     punteros.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    if (punteros.size >= 2) multitoque = true;
     reiniciarBase();
   });
   caja.addEventListener('pointermove', function (e) {
@@ -219,11 +245,21 @@ function activarZoom(caja, video) {
     const movio = Math.hypot(e.clientX - px0, e.clientY - py0) > 8;
     punteros.delete(e.pointerId);
     reiniciarBase();
-    // Doble toque: alterna entre normal y 2,5x
-    if (e.type === 'pointerup' && punteros.size === 0 && !movio) {
-      const ahora = Date.now();
-      if (ahora - ultimoToque < 300) { s = s > 1 ? 1 : 2.5; aplicar(); ultimoToque = 0; }
-      else ultimoToque = ahora;
+    if (punteros.size > 0) return;
+    const eraToque = e.type === 'pointerup' && !multitoque && !movio;
+    multitoque = false;
+    if (!eraToque) return;
+    const ahora = Date.now();
+    if (esperaToque && ahora - ultimoToque < 300) {
+      // segundo toque seguido: zoom (y se cancela la pausa del primero)
+      clearTimeout(esperaToque);
+      esperaToque = null;
+      s = s > 1 ? 1 : 2.5;
+      aplicar();
+    } else {
+      // primer toque: pausa, con una espera mínima por si viene un segundo toque
+      ultimoToque = ahora;
+      esperaToque = setTimeout(function () { esperaToque = null; alternarPausa(); }, 260);
     }
   }
   caja.addEventListener('pointerup', soltar);
@@ -233,16 +269,36 @@ function activarZoom(caja, video) {
     s *= e.deltaY < 0 ? 1.15 : 1 / 1.15;
     aplicar();
   }, { passive: false });
-
-  caja.querySelector('.z-mas').addEventListener('click', function () { s *= 1.4; aplicar(); });
-  caja.querySelector('.z-menos').addEventListener('click', function () { s /= 1.4; aplicar(); });
-  caja.querySelector('.z-reset').addEventListener('click', function () { s = 1; aplicar(); });
-  const bPausa = caja.querySelector('.z-pausa');
-  bPausa.addEventListener('click', function () {
-    if (video.paused) video.play(); else video.pause();
+  caja.addEventListener('keydown', function (e) {
+    if (e.target !== caja) return; // si el foco está en un botón, no se pausa el video
+    if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); alternarPausa(); }
+    else if (e.key === '+' || e.key === '=') { s *= 1.4; aplicar(); }
+    else if (e.key === '-' || e.key === '_') { s /= 1.4; aplicar(); }
+    else if (e.key === '0') { s = 1; aplicar(); }
   });
-  video.addEventListener('pause', function () { bPausa.classList.add('en-pausa'); bPausa.setAttribute('aria-label', 'Reproducir'); });
+
+  // Botones (escondidos detrás del botón de la esquina)
+  const bPausa = caja.querySelector('.z-pausa');
+  menu.addEventListener('click', function () { mostrarPanel(panel.hidden); });
+  caja.querySelector('.z-mas').addEventListener('click', function () { s *= 1.4; aplicar(); mostrarPanel(true); });
+  caja.querySelector('.z-menos').addEventListener('click', function () { s /= 1.4; aplicar(); mostrarPanel(true); });
+  caja.querySelector('.z-reset').addEventListener('click', function () { s = 1; aplicar(); mostrarPanel(true); });
+  bPausa.addEventListener('click', function () {
+    if (video.paused) { const r = video.play(); if (r && typeof r.catch === 'function') r.catch(function () {}); } else video.pause();
+    mostrarPanel(true);
+  });
+  video.addEventListener('pause', function () { bPausa.classList.add('en-pausa'); bPausa.setAttribute('aria-label', 'Reanudar'); });
   video.addEventListener('play', function () { bPausa.classList.remove('en-pausa'); bPausa.setAttribute('aria-label', 'Pausar'); });
+
+  // Pista de uso: se muestra unos segundos la primera vez en cada visita
+  const pista = caja.querySelector('.z-pista');
+  let vista = false;
+  try { vista = sessionStorage.getItem('pista-video') === '1'; } catch (err) {}
+  if (pista && !vista) {
+    pista.hidden = false;
+    setTimeout(function () { pista.hidden = true; }, 3200);
+    try { sessionStorage.setItem('pista-video', '1'); } catch (err) {}
+  }
 }
 
 // Muestra el video del plato; si no tiene o el archivo no existe, "Video próximamente"
@@ -256,14 +312,18 @@ function mostrarMedia(plato, variante) {
   if (src === videoMostrado && zonaMedia.querySelector('video')) return;
   videoMostrado = src;
   zonaMedia.innerHTML =
-    '<div class="zoom-caja">' +
+    '<div class="zoom-caja" tabindex="0" role="group" aria-label="Video. Tocá para pausar o reanudar; pellizcá o hacé doble toque para ampliar">' +
       '<video muted loop playsinline autoplay preload="auto" aria-label="Video de ' + esc(plato.nombre) + '"></video>' +
+      '<div class="z-indicador" aria-hidden="true"><svg viewBox="0 0 24 24"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5.5L19 12L8 18.5Z"/></svg></div>' +
+      '<div class="z-pista" hidden>Tocá para pausar · pellizcá para ampliar</div>' +
       '<div class="zoom-ctrl">' +
-        '<button type="button" class="z-pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5.5L19 12L8 18.5Z"/></svg></button>' +
-        '<span class="z-sep"></span>' +
-        '<button type="button" class="z-menos" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
-        '<button type="button" class="z-mas" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>' +
-        '<button type="button" class="z-reset" aria-label="Restablecer zoom"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg></button>' +
+        '<div class="z-panel" hidden>' +
+          '<button type="button" class="z-pausa" aria-label="Pausar"><svg viewBox="0 0 24 24"><path class="i-pausa" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5.5L19 12L8 18.5Z"/></svg></button>' +
+          '<button type="button" class="z-menos" aria-label="Alejar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>' +
+          '<button type="button" class="z-mas" aria-label="Acercar"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>' +
+          '<button type="button" class="z-reset" aria-label="Restablecer zoom"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></svg></button>' +
+        '</div>' +
+        '<button type="button" class="z-menu" aria-label="Controles del video" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button>' +
       '</div>' +
     '</div>';
   const caja = zonaMedia.querySelector('.zoom-caja');
